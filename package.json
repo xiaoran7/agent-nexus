@@ -58,6 +58,6 @@
   "author": "tangwg",
   "license": "MIT",
   "dependencies": {
-    "ws": "^8.21.3"
+    "ws": "^8.23.0"
   }
 }
