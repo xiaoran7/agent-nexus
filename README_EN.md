@@ -74,7 +74,7 @@ Connect remote development machines (e.g., over Tailscale) to a single central H
 
 ```bash
 # On the remote machine: bind to central Hub and install stateless Edge Probe
-nexus connect --hub http://<hub-tailscale-ip>:4300 --token <operator-token> --node us-zenix
+nexus connect --hub http://<hub-tailscale-ip>:4300 --token <operator-token> --node dev-linux
 nexus hook:install
 nexus probe:install --edge
 ```

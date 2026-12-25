@@ -85,11 +85,11 @@ nexus hook:install
 
 ### 3. 跨机器多工作区汇聚与接力（Central Hub + Edge Probe）
 
-无需在远端机器（如 Linux 云端编译机 `us-zenix`）额外部署面板或数据库，通过内网/Tailscale 即可将多台机器的会话、文件锁、阶段交接工单与全局工程记忆汇聚到中心 Hub：
+无需在远端机器（如 Linux 云端工作机 `dev-linux`）额外部署面板或数据库，通过内网/Tailscale 即可将多台机器的会话、文件锁、阶段交接工单与全局工程记忆汇聚到中心 Hub：
 
 ```bash
 # 1) 在远端工作区绑定中心 Hub（持久化写入 ~/.agent-nexus/remote.json）
-nexus connect --hub http://<Hub的Tailscale_IP>:4300 --token <固定管理令牌> --node us-zenix
+nexus connect --hub http://<Hub的Tailscale_IP>:4300 --token <固定管理令牌> --node dev-linux
 ```
 
 ```bash
