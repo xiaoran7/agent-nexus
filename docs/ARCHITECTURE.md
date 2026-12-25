@@ -3,7 +3,7 @@
 ## 一、系统总体架构 (Hub + Edge Probe + Global Hook)
 
 ```
-  [本机 Claude Code 会话群]                      [远端机器 Claude Code 会话群 (如 us-zenix)]
+  [本机 Claude Code 会话群]                      [远端机器 Claude Code 会话群 (如 dev-linux)]
        │               │                                    │                     │
        │ ~/.claude/    │ PreToolUse / PostToolUse           │ ~/.claude/          │ PreToolUse / PostToolUse
        │ sessions      │ (nexus-hook.mjs)                   │ sessions            │ (nexus-hook.mjs)
@@ -77,7 +77,7 @@
 
 ### 同源工程跨机等价识别 (`getEquivalentProjectIds`)
 
-当开发者的 Windows 主力机（`D:/Claudespace/Project/Repo`）与远端 Linux 机器（`/root/work/repo-clone`）克隆自同一个 Git 远端时：
+当开发者的 Windows 主力机（`D:/workspace/repo`）与远端 Linux 机器（`/srv/work/repo-clone`）克隆自同一个 Git 远端时：
 1. `resolveGitRemoteUrl` 自动提取并归一化 `remote.origin.url` 为 `host/owner/repo` 指纹；
 2. 即使两台机器的文件夹名称不同、绝对路径完全异构，`getEquivalentProjectIds` 也会通过相同的 `git_remote` 将它们识别为同一逻辑工程；
 3. 若一方正在修改 `src/core.js`，另一方修改同一相对路径 `src/core.js` 时会立即触发跨机写锁互斥；而双方各自运行 `npm test`（`resource: tests`）则按 `host_id` 隔离，互不阻塞。

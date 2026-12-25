@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- 合并安全依赖更新（`#1` `cross-spawn` `7.0.6 -> 7.1.2`、`#2` `ws` `8.21.3 -> 8.23.0`、`#3` `minimatch` 与 `@electron/asar`），并脱敏公开文档中的历史内网 IP、私有主机名与本机路径示例。
+
 - GitHub Actions 依赖固定到完整提交 SHA，保留版本注释，便于核对更新。
 
 - 中英文 README 新增本地 Hub 实拍，展示用示例会话触发的文件锁、冲突排队和跨机接力。
@@ -133,7 +135,7 @@
 
 ### 部署
 
-- 东京 Hub（`/opt/agent-nexus`，systemd user unit）与三台边缘探针（`portable-pc`、`us-zenix`、`us-zenix99`）全部升级至 v0.3.1，升级前各自保留 `agent-nexus.bak-<时间戳>` 备份。
+- 东京 Hub（`/opt/agent-nexus`，systemd user unit）与三台边缘探针（`dev-laptop`、`dev-linux-a`、`dev-linux-b`）全部升级至 v0.3.1，升级前各自保留 `agent-nexus.bak-<时间戳>` 备份。
 - 东京 Hub 通过 systemd drop-in `cpa-gateway.conf` 注入 `NEXUS_CPA_MGMT_URL` / `NEXUS_CPA_MGMT_SECRET`，密钥取自容器环境，不写入仓库；`/api/gateway` 实测读到 28 个账号（25 可用、6 冷却）。
 - 其余节点未配置管理密钥时如实上报“无 CPA”或“鉴权失败”，面板不显示臆造数据。
 
@@ -163,7 +165,7 @@
 
 ## 2026-11-02 修复跨机接力上下文注入盲区、Git 远端指纹识别与跨系统同文件互斥
 
-围绕 Windows 主力机 Hub 与远端 Linux 工作机（如 `us-zenix`）跨机接力链路，补齐从提交采集、同源工程识别、异构路径锁互斥到大模型上下文窗口注入的完整闭环。
+围绕 Windows 主力机 Hub 与远端 Linux 工作机（如 `dev-linux`）跨机接力链路，补齐从提交采集、同源工程识别、异构路径锁互斥到大模型上下文窗口注入的完整闭环。
 
 ### 改了什么
 
@@ -298,7 +300,7 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 ### 改了什么
 
 - **中枢卡片双行光学对齐与防溢出保护 (`src/ui/index.html`, `src/ui/style.css`)**：
-  - 原中枢卡片宽限仅 290px，且将主标题 `Nexus Arbiter Core` 与长 IP 端口胶囊 (`100.72.34.104:4300`) 挤在同一水平行，导致右边界被强制撑破；
+  - 原中枢卡片宽限仅 290px，且将主标题 `Nexus Arbiter Core` 与长 IP 端口胶囊 (`100.64.0.10:4300`) 挤在同一水平行，导致右边界被强制撑破；
   - 重构 `.hub-info` 为双行布局：首行独占标题，次行 `.hub-sub-row` 容纳胶囊与副标题；
   - 胶囊增加 `max-width: 140px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; flex-shrink: 0;` 与原生 `title` 气泡提示；
   - 卡片宽度弹性拓宽至 `max-width: min(340px, 100%)`，并全量设置 `box-sizing: border-box; min-width: 0;`。
@@ -491,14 +493,14 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 ### 改了什么
 
 - **展示名改用原始大小写路径反查 (`src/daemon/coordinator.js`)**：
-  - 失败根因：`registerAgent` 用 `toComparablePath()` 的输出反查展示名，而该函数为保证跨机 `projectId` 一致会**强制小写**；Windows 上 `realpathSync.native` 能从磁盘还原真实目录名，Linux 上该路径不存在（如 `d:/claudespace/...`）只能降级取 basename，于是 `Agent-Nexus` 变成 `agent-nexus`；
+  - 失败根因：`registerAgent` 用 `toComparablePath()` 的输出反查展示名，而该函数为保证跨机 `projectId` 一致会**强制小写**；Windows 上 `realpathSync.native` 能从磁盘还原真实目录名，Linux 上该路径不存在（如 `d:/workspace/...`）只能降级取 basename，于是 `Agent-Nexus` 变成 `agent-nexus`；
   - 新增 `pickDisplayPath()`：只接受与项目根同源的候选路径（避免误把子目录名当项目名），优先取磁盘上可寻址的真实路径，本机不可寻址时取保留原始大小写的那个候选；
   - `registerAgent` 改为把 `projectRoot` 与 `workspaceDir` 一并作为候选，后者才是用户侧原始大小写。
 
 ### 验证
 
 - **本地 (Windows)**：`node --test test/remote-workspace-hub.test.js` 6 项全绿；全量 **303 项**通过；
-- **美西 (Linux, us-zenix)**：打补丁后同一用例由失败转全绿，全量 **303 项**通过——修复前该用例在 Linux 必挂（`agent-nexus` ≠ `Agent-Nexus`）。
+- **远端 Linux 节点**：打补丁后同一用例由失败转全绿，全量 **303 项**通过——修复前该用例在 Linux 必挂（`agent-nexus` ≠ `Agent-Nexus`）。
 
 ---
 
@@ -526,7 +528,7 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 ### 改了什么
 
 - **探针新增 `edge` 角色 (`src/probe/index.js`, `src/cli.js`)**：
-  - `nexus probe --edge [--node <id>]` 与 `nexus probe:install --edge`：同一套探针产品可直接装在远端工作区（如美西 `us-zenix`），**不开端口、不建本地数据库、不跑面板**，只监听本机 `~/.claude/sessions` 并把会话快照推给中心 Hub——语义与 `nexus bridge` 一致，但自带开机自启与崩溃重启；
+  - `nexus probe --edge [--node <id>]` 与 `nexus probe:install --edge`：同一套探针产品可直接装在远端工作区（如远端 Linux 工作机 `dev-linux`），**不开端口、不建本地数据库、不跑面板**，只监听本机 `~/.claude/sessions` 并把会话快照推给中心 Hub——语义与 `nexus bridge` 一致，但自带开机自启与崩溃重启；
   - 安装时强制校验 `~/.agent-nexus/remote.json` 已有 `hubUrl` 与 `token`，缺失直接报错并提示先跑 `nexus connect`，避免装出一个永远推不出去的探针；
   - `probe-entry.json` 记录 `role` 与 `nodeId`（缺省取 `NEXUS_NODE_ID` → `remote.json` 的 nodeId → 主机名），启动器据此追加 `--edge` / `--node`，且不再写 `--port` / `--host`。
 - **边缘探针按进程判活 (`src/probe/index.js`)**：
@@ -542,9 +544,9 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 ### 验证
 
 - **单元测试**：`test/probe.test.js` 由 5 项增至 **9 项**，覆盖「未绑定 Hub 时拒绝安装 edge」「安装后记录 role/nodeId 且启动器带 `--edge`/`--node`、不带 `--port`」「edge 状态按进程判活并回传 hubUrl」；全量 **296 项**通过；
-- **端到端**：以临时 `NEXUS_PROBE_DIR` / `NEXUS_REMOTE_CONFIG_PATH` / `NEXUS_CLAUDE_SESSIONS_DIR` 起真实 `nexus probe --edge --node us-zenix`，假 Hub 收到 `POST /api/agents/sync-remote`（`host_id: us-zenix`、`full_snapshot: true`、`Authorization: Bearer`），`probe.json` 写入 `role/nodeId/hubUrl`，日志落盘，`SIGTERM` 后进程退出；
-- **美西机 `us-zenix` 真机部署**：`probe:install --edge` 装成 systemd user 单元（`enabled` + `Linger=yes`，重启后无需登录），`probe:status` 显示 `Role: edge / Endpoint: edge -> http://100.79.74.121:4300 / Edge node: us-zenix`；旧 `nexus-bridge.service` 已 stop、disable 并删除单元文件（备份 `/root/nexus-bridge.service.bak-20261025`），`systemctl list-units 'nexus-bridge*'` 为空；
-- **存活与恢复**：`kill -9` 探针后 systemd 3 秒内拉起新 PID，中心 Hub `/api/agents` 中 `us-zenix` 的 4 个活跃会话心跳持续刷新（<10s），面板无需任何改动。
+- **端到端**：以临时 `NEXUS_PROBE_DIR` / `NEXUS_REMOTE_CONFIG_PATH` / `NEXUS_CLAUDE_SESSIONS_DIR` 起真实 `nexus probe --edge --node dev-linux`，假 Hub 收到 `POST /api/agents/sync-remote`（`host_id: dev-linux`、`full_snapshot: true`、`Authorization: Bearer`），`probe.json` 写入 `role/nodeId/hubUrl`，日志落盘，`SIGTERM` 后进程退出；
+- **远端 Linux 工作机实测部署**：`probe:install --edge` 装成 systemd user 单元（`enabled` + `Linger=yes`，重启后无需登录），`probe:status` 显示 `Role: edge / Endpoint: edge -> http://100.64.0.10:4300 / Edge node: dev-linux`；旧 `nexus-bridge.service` 已 stop、disable 并删除单元文件（保留旧单元备份），`systemctl list-units 'nexus-bridge*'` 为空；
+- **存活与恢复**：`kill -9` 探针后 systemd 3 秒内拉起新 PID，中心 Hub `/api/agents` 中 `dev-linux` 的 4 个活跃会话心跳持续刷新（<10s），面板无需任何改动。
 
 ---
 
@@ -579,11 +581,11 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 
 - **节点身份隔离与跨机 PID 误杀根治 (`src/storage/database.js`, `src/daemon/coordinator.js`, `src/domain/project.js`)**：
   - `agents` 与 `projects` 表新增 `host_id` 字段及自动平滑迁移；
-  - `reapDeadAgentLeases`、`reapStaleIntentsAndAgents` 与 `computeAgentLifecycleState` 严格按 `isSameNode(agent.host_id, localNodeId)` 门控本机 `process.kill(pid, 0)` 探针，彻底解决远端工作区（如美西 `us-zenix`）会话上报异机 PID 后被本机 3 秒收割器误判 `ESRCH` 杀锁、闪烁离席的顽疾；
+  - `reapDeadAgentLeases`、`reapStaleIntentsAndAgents` 与 `computeAgentLifecycleState` 严格按 `isSameNode(agent.host_id, localNodeId)` 门控本机 `process.kill(pid, 0)` 探针，彻底解决远端工作区（如远端 Linux 工作机 `dev-linux`）会话上报异机 PID 后被本机 3 秒收割器误判 `ESRCH` 杀锁、闪烁离席的顽疾；
   - 新增 `resolveCanonicalAgentId` 与 8 位缩写会话精准归并规则，根除同一会话先被目录扫描发现、后经无环境变量 Hook 上报时分裂成 `claude-*` 与 `agent-*` 双卡片及同名 8 位前缀误吞并问题。
 - **跨操作系统异构路径对齐与同名跨机工程区分 (`src/domain/project.js`, `src/domain/project-registry.js`, `src/hook/nexus-hook.mjs`)**：
-  - Windows Hub 处理 Linux POSIX 路径（如 `/root/Claudespace/Project/...`）时走纯 `path.posix` 规范化，绝不污染本机盘符（`d:`），确保远端多会话在中心 Hub 上精确判冲拦截；
-  - `ProjectRegistry.listProjects()` 保留不同 `root_path` 的同名跨机仓库并自动标注 `[<host_id>]`（如 `Agent-Nexus [us-zenix]`），不再被本机同名项目静默合并。
+  - Windows Hub 处理 Linux POSIX 路径（如 `/srv/workspace/project/...`）时走纯 `path.posix` 规范化，绝不污染本机盘符（`d:`），确保远端多会话在中心 Hub 上精确判冲拦截；
+  - `ProjectRegistry.listProjects()` 保留不同 `root_path` 的同名跨机仓库并自动标注 `[<host_id>]`（如 `Agent-Nexus [dev-linux]`），不再被本机同名项目静默合并。
 - **零守护远端连接配置与边缘同步桥 (`src/transport/auth.js`, `src/daemon/bridge.js`, `src/cli.js`, `src/mcp/stdio.js`, `src/transport/rest.js`)**：
   - 新增 `nexus connect <hub-url> --token <token> [--node-id <id>]` 与 `nexus disconnect`，将远端连接凭据持久化至 `~/.agent-nexus/remote.json`（`0600` 权限），使宿主派生的无环境变量全局 Hook 与 `nexus mcp` 自动直连中心 Hub，跨洋超时自适应放宽至 `1500ms / 2500ms`；
   - 新增 `POST /api/agents/sync-remote` 接口、远端 Hook `peer_sessions` 顺带捎带机制，以及零端口、零数据库的轻量同步命令 `nexus bridge [--once]`：远端新开空闲会话毫秒级上屏，远端关窗退出立即自动回收其持有的编辑锁。
@@ -594,7 +596,7 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 ### 验证
 
 - **全量回归与跨节点集成测试**：`node --test "test/*.test.js"` 全量 **285 项**测试全部通过（0 失败），新增 `test/remote-workspace-hub.test.js` 覆盖异构路径、跨机 PID 保活、同名跨机工程区分、真实 Hook 子进程互斥拦截、`sync-remote` 关窗锁回收与 `Edge Bridge` 生命周期；
-- **真实浏览器渲染验收**：独立内存实例加载本机 + `us-zenix` 并发会话与文件锁，验证零控制台报错与青空 UI 徽标渲染。
+- **真实浏览器渲染验收**：独立内存实例加载本机 + `dev-linux` 并发会话与文件锁，验证零控制台报错与青空 UI 徽标渲染。
 
 ---
 
@@ -603,7 +605,7 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 ### 改了什么
 
 - **多网卡监听与 Tailnet 支持 (`src/daemon/index.js`)**：
-  - 支持 `NEXUS_HOST`（或 `options.host`）环境变量配置绑定地址，允许绑定到 `0.0.0.0` 或内网/Tailscale IP（如 `100.107.77.33`），缺省保持回环 `127.0.0.1` 安全基线；
+  - 支持 `NEXUS_HOST`（或 `options.host`）环境变量配置绑定地址，允许绑定到 `0.0.0.0` 或内网/Tailscale IP（如 `100.64.0.10`），缺省保持回环 `127.0.0.1` 安全基线；
   - 启动日志根据 host 智能呈现内网可达的面板地址与监听端口。
 - **固定管理员凭据持久化支持 (`src/daemon/index.js`, `src/transport/auth.js`)**：
   - `startDaemon` 支持通过 `NEXUS_ADMIN_TOKEN` 环境变量（或 `options.adminToken`）注入固定 operator 令牌，避免服务器 systemd 重启后令牌轮换导致远程 Web 面板或长期脚本凭据失效。
@@ -1147,7 +1149,7 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
   - **打包脚本与流程自动化**：基于 `@electron/packager` 构建纯净的 `win32 x64` 生产级打包管道，支持一键命令 `npm run package:win`；
   - **PE 资源元数据深度注入**：自动注入 `ProductName: Agent-Nexus`、`OriginalFilename: Agent-Nexus.exe`、`CompanyName: TannerLab` 及版权信息；
   - **嵌入式 Daemon 启动修复 (`desktop/daemon-runner.cjs`)**：为托管子进程注入 `ELECTRON_RUN_AS_NODE: '1'`，彻底解决打包后独立主程序调用自身拉起后台守护服务时引发递归启动 GUI 界面的死循环问题；
-  - **交付铁律严格归档 (`D:\Claudespace\Deliverables\Agent-Nexus\`)**：打新包自动清理旧包，统一产出并归档解压即用的免安装发布文件夹 `Agent-Nexus-v0.2.6-win32-x64/` 及单文件便携分发包 `Agent-Nexus-v0.2.6-win32-x64.zip`。
+  - **交付铁律严格归档 (`<deliverables>/Agent-Nexus/`)**：打新包自动清理旧包，统一产出并归档解压即用的免安装发布文件夹 `Agent-Nexus-v0.2.6-win32-x64/` 及单文件便携分发包 `Agent-Nexus-v0.2.6-win32-x64.zip`。
 - **青空品牌多分辨率 Windows ICO 与托盘微晶图标构建器 (`scripts/generate-icons.cjs`, `desktop/assets/icon.ico`)**：
   - **CDP 离线光栅化**：调用 Headless Edge 浏览器 CDP（Chrome DevTools Protocol）以纯透明底无损渲染 SVG 青空圆角三层等距立方体主标识；
   - **标准 Windows ICO 二进制生成**：原生实现 Windows `ICONDIR` 与 `ICONDIRENTRY` 结构体，聚合 256x256、128x128、64x64、48x48、32x32、16x16 全规格嵌入式 PNG，生成标准 `icon.ico`（58,559 字节）；
@@ -1481,7 +1483,7 @@ Gitea `act-runner` 跑在 `catthehacker/ubuntu:act-latest` 容器里，镜像既
 - **单测套件与试点工程落地**
   - **新增 `test/mcp-install.test.js`**：覆盖空白项目创建、已有 AOCI 配置合并、幂等性等用例。
   - **新增 `test/mcp-stdio.test.js`**：覆盖 JSON-RPC 2.0 握手、工具发现、记忆存取调用、冲突申报走廊端到端调用。
-  - **试点工程落地 (`openrouter-monitor`)**：对 `D:/Claudespace/Project/openrouter-monitor` 实施 `mcp:install`，成功实现 `aoci`（代码全局认知）与 `nexus`（多 Agent 并发与长期记忆）在同一 `.mcp.json` 中和谐共存。
+  - **试点工程落地 (`openrouter-monitor`)**：对 `<workspace>/example-project` 实施 `mcp:install`，成功实现 `aoci`（代码全局认知）与 `nexus`（多 Agent 并发与长期记忆）在同一 `.mcp.json` 中和谐共存。
 
 ---
 
