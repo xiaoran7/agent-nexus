@@ -1,8 +1,10 @@
 # Agent-Nexus
 
-> **多机多会话 Claude Code 零负担并发防撞协调器与跨机工程记忆中枢**
-> 
-> [English](README_EN.md) | [中文](README.md)
+> **Multi-agent coding coordination for Claude Code across Git worktrees and machines.**
+>
+> 多机多会话 Claude Code 并发防撞协调器与跨机工程记忆中枢。
+>
+> [English](README_EN.md) | [中文](README.md) | [AgentHub](https://github.com/xiaoran7/agenthub)
 
 [![npm version](https://img.shields.io/npm/v/@xiaoran7/agent-nexus.svg?style=flat-square&color=0284c7)](https://www.npmjs.com/package/@xiaoran7/agent-nexus)
 [![npm downloads](https://img.shields.io/npm/dm/@xiaoran7/agent-nexus.svg?style=flat-square&color=0284c7)](https://www.npmjs.com/package/@xiaoran7/agent-nexus)
@@ -11,6 +13,9 @@
 [![License: MIT](https://img.shields.io/github/license/xiaoran7/agent-nexus.svg?style=flat-square&color=64748b)](LICENSE)
 
 Agent-Nexus 专为解决多并发 AI 编程会话与跨机开发环境下的**文件互相覆盖、测试端口争抢、Git Worktree 合并冲突与跨机上下文断层**而设计。通过轻量全局 Hook 门禁（`PreToolUse` + `PostToolUse`）、确定性资源锁（File / Module / Symbol / Resource）与无状态边缘探针（Hub + Edge Probe），实现**业务项目 0 改动、0 文件、0 污染**的静默防撞保护与跨机工作接力。
+
+
+协调通过全局 Hook 与 MCP 实现，是协作约定而非操作系统级强制文件锁；网络不可用时 Hook 会按[门禁说明](docs/HOOKS.md)放行。AgentHub 负责跨端访问同一会话，Agent-Nexus 负责不同会话之间的资源协调与工作接力。
 
 ---
 
@@ -58,7 +63,10 @@ npm test
 - **后台探针（Probe）**：无窗口、无黑框、开机自启的常驻进程，持有中心 Hub、SQLite WAL 数据库与全部协同逻辑；
 - **桌面端（Desktop）**：纯客户端外壳（`npm run desktop` 或打包版 `Agent-Nexus.exe`），只连接探针并展示三栏高密度面板（`会话与防撞` / `协同路由` / `接力与记忆`）。
 
+如果先前运行了前台 Hub，请先退出，再安装后台探针。使用 `nexus` 命令前需全局安装 CLI：
+
 ```bash
+npm install -g @xiaoran7/agent-nexus
 # 安装本机 Hub 探针并立即后台启动（默认 127.0.0.1:4300）
 nexus probe:install
 ```

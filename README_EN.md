@@ -1,8 +1,8 @@
 # Agent-Nexus
 
-> **Zero-Overhead Multi-Agent Concurrency Coordinator & Cross-Machine Context Relay for Claude Code**
-> 
-> [English](README_EN.md) | [中文](README.md)
+> **Multi-agent coding coordination for Claude Code across Git worktrees and machines.**
+>
+> [English](README_EN.md) | [中文](README.md) | [AgentHub](https://github.com/xiaoran7/agenthub)
 
 [![npm version](https://img.shields.io/npm/v/@xiaoran7/agent-nexus.svg?style=flat-square&color=0284c7)](https://www.npmjs.com/package/@xiaoran7/agent-nexus)
 [![npm downloads](https://img.shields.io/npm/dm/@xiaoran7/agent-nexus.svg?style=flat-square&color=0284c7)](https://www.npmjs.com/package/@xiaoran7/agent-nexus)
@@ -10,7 +10,9 @@
 [![Node Version](https://img.shields.io/badge/node-%3E%3D24-10b981.svg?style=flat-square)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/github/license/xiaoran7/agent-nexus.svg?style=flat-square&color=64748b)](LICENSE)
 
-**Agent-Nexus** is a lightweight, zero-overhead coordination engine and cross-machine engineering memory hub built for concurrent Claude Code sessions. When multiple AI sessions work on the same repository, across Git Worktrees, or across multiple machines (e.g. a local Windows workstation and a remote Linux devbox), Agent-Nexus prevents **silent file overwrite collisions, test suite & port racing, Git merge disasters, and cross-machine context loss**—with zero pollution to your business repositories.
+**Agent-Nexus** is a lightweight coordination engine and cross-machine engineering memory hub built for concurrent Claude Code sessions. When multiple AI sessions work on the same repository, across Git Worktrees, or across multiple machines (e.g. a local Windows workstation and a remote Linux devbox), Agent-Nexus helps detect overlapping file edits and named resource conflicts, and relays work handoffs across machines without adding configuration to the target repositories.
+
+Coordination is cooperative, through global hooks and MCP, rather than an operating-system file lock. Hooks allow work to proceed if the hub is unreachable, as described in the [Hooks Guide](docs/HOOKS.md). AgentHub provides remote access to a session; Agent-Nexus coordinates separate sessions.
 
 ---
 
@@ -53,7 +55,10 @@ npm test
 
 ### 2. Background Probe & Global Hook (Recommended)
 
+Stop the foreground Hub first if you started it above. Install the CLI globally to use the `nexus` command:
+
 ```bash
+npm install -g @xiaoran7/agent-nexus
 # Install auto-starting background Hub probe (port 4300)
 nexus probe:install
 ```
